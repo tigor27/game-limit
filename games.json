@@ -1,0 +1,43 @@
+{
+  "dailyLimitMinutes": 360,
+  "pollIntervalSeconds": 10,
+  "autoDetectEnabled": true,
+  "autoDetectIntervalSeconds": 120,
+  "processNames": [
+    "steam",
+    "epicgameslauncher",
+    "eacore",
+    "battle.net",
+    "overwatch",
+    "valorant-win64-shipping",
+    "leagueclient",
+    "league of legends",
+    "fortniteclient-win64-shipping",
+    "minecraft",
+    "javaw",
+    "robloxplayerbeta",
+    "gta5",
+    "csgo",
+    "cs2",
+    "r5apex",
+    "destiny2",
+    "witcher3",
+    "eldenring",
+    "rocketleague"
+  ],
+  "excludedProcessNames": [
+    "explorer", "dwm", "taskmgr", "searchapp", "searchui", "shellexperiencehost",
+    "chrome", "msedge", "firefox", "brave", "opera", "iexplore",
+    "discord", "slack", "teams", "zoom", "skype", "outlook", "thunderbird",
+    "winword", "excel", "powerpnt", "onenote", "code", "devenv", "rider64",
+    "idea64", "pycharm64", "notepad", "notepad++", "sublime_text",
+    "spotify", "vlc", "wmplayer", "obs64", "obs32", "obs",
+    "acrobat", "acrord32", "photoshop", "illustrator", "premiere",
+    "cmd", "powershell", "pwsh", "windowsterminal", "conhost",
+    "dropbox", "onedrive", "googledrivesync", "nvidia share", "nvcontainer",
+    "steamservice", "steamwebhelper",
+    "claude", "chatgpt", "cursor", "warp", "insomnia", "postman",
+    "notion", "figma", "docker desktop"
+  ],
+  "comment": "processNames: games to track/limit (lowercase, no .exe). autoDetectEnabled: when true, the service periodically checks newly-seen foreground apps against Steam's store search and auto-adds confirmed matches to processNames. excludedProcessNames: apps that should never be auto-checked or auto-added, even if they have a visible window."
+}

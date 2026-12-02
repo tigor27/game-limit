@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <!--
+    IMPORTANT: UpgradeCode must stay the SAME forever across every version
+    you ship — it's how Windows knows "this MSI is an upgrade of that one."
+    Generate your own once with PowerShell: [guid]::NewGuid()
+    and then never change it again.
+  -->
+  <Package Name="Game Time Limiter"
+           Manufacturer="Your Name Or Org"
+           Version="1.0.0.0"
+           UpgradeCode="5F2E1B3A-8C4D-4E2F-9A6B-1D3C5E7F9A0B"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Game Time Limiter is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFilesFolder">
+      <Directory Id="INSTALLFOLDER" Name="GameTimeLimiter">
+
+        <!-- The service executable, plus its ServiceInstall/ServiceControl -->
+        <Component Id="ServiceExeComponent" Guid="*" Win64="yes">
+          <File Id="GameTimeLimiterExe"
+                Source="$(var.PublishDir)\GameTimeLimiter.exe"
+                KeyPath="yes" />
+
+          <ServiceInstall Id="GameTimeLimiterServiceInstall"
+                          Name="GameTimeLimiterSvc"
+                          DisplayName="Game Time Limiter"
+                          Description="Monitors and limits daily game playtime."
+                          Type="ownProcess"
+                          Start="auto"
+                          ErrorControl="normal"
+                          Account="LocalSystem" />
+
+          <!--
+            Start="install"  -> starts the service when the MSI installs
+            Stop="both"      -> stops it on both install (upgrade case) and uninstall
+            Remove="uninstall" -> deletes the service when the MSI is uninstalled
+          -->
+          <ServiceControl Id="GameTimeLimiterServiceControl"
+                           Name="GameTimeLimiterSvc"
+                           Start="install"
+                           Stop="both"
+                           Remove="uninstall"
+                           Wait="yes" />
+        </Component>
+
+        <!-- The editable config file -->
+        <Component Id="ConfigFileComponent" Guid="*">
+          <File Id="GamesJson"
+                Source="$(var.PublishDir)\games.json"
+                KeyPath="yes" />
+        </Component>
+
+        <!--
+          If your publish output ever includes extra files (e.g. a .pdb, or
+          native dependencies that couldn't be bundled into the single exe),
+          add one <Component><File .../></Component> block per extra file
+          here, and reference each new Component's Id in the Feature below.
+        -->
+
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="Game Time Limiter Service" Level="1">
+      <ComponentRef Id="ServiceExeComponent" />
+      <ComponentRef Id="ConfigFileComponent" />
+    </Feature>
+
+  </Package>
+</Wix>

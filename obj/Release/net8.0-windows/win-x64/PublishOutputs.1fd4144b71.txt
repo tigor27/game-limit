@@ -1,0 +1,4 @@
+C:\git\game_limit\bin\Release\net8.0-windows\win-x64\publish\dist\GameTimeLimiter-Setup\games.json
+C:\git\game_limit\bin\Release\net8.0-windows\win-x64\publish\games.json
+C:\git\game_limit\bin\Release\net8.0-windows\win-x64\publish\GameTimeLimiter.pdb
+C:\git\game_limit\bin\Release\net8.0-windows\win-x64\publish\GameTimeLimiter.exe
