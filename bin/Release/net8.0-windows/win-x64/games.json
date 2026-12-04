@@ -85,6 +85,11 @@
     "wslhost",
     "msrdc",
     "ms-teamsupdate",
-    "updater"
+    "updater",
+    "pia-client",
+    "full-line-inference",
+    "node",
+    "officec2rclient",
+    "dllhost"
   ]
 }
