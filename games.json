@@ -3,6 +3,7 @@
   "pollIntervalSeconds": 10,
   "autoDetectEnabled": true,
   "autoDetectIntervalSeconds": 120,
+  "processReportIntervalMinutes": 30,
   "processNames": [
     "steam",
     "epicgameslauncher",
@@ -39,5 +40,8 @@
     "claude", "chatgpt", "cursor", "warp", "insomnia", "postman",
     "notion", "figma", "docker desktop"
   ],
-  "comment": "processNames: games to track/limit (lowercase, no .exe). autoDetectEnabled: when true, the service periodically checks newly-seen foreground apps against Steam's store search and auto-adds confirmed matches to processNames. excludedProcessNames: apps that should never be auto-checked or auto-added, even if they have a visible window."
+  "neverKillProcessNames": [
+    "steam"
+  ],
+  "comment": "processNames: games to track/limit (lowercase, no .exe). autoDetectEnabled: when true, the service periodically checks newly-seen foreground apps against Steam's store search and auto-adds confirmed matches to processNames. excludedProcessNames: apps that should never be auto-checked or auto-added, even if they have a visible window. neverKillProcessNames: processes that are never terminated by the service even if tracked in processNames and the daily limit is hit (Steam itself, by default) - only the games running under them get stopped. processReportIntervalMinutes: how often a full snapshot of every running process (name, running time, game/not-a-game classification) is logged to service.log."
 }

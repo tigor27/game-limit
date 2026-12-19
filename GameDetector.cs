@@ -80,6 +80,24 @@ public class GameDetector
                     processName, displayName);
 
                 var (isGame, matchedTitle) = await CheckAgainstSteamAsync(displayName, ct);
+
+                // Fall back to searching by the raw process/exe name if the
+                // display name (from the exe's embedded "Product Name"
+                // metadata) didn't match anything. This matters a lot for
+                // games built on generic engines/toolkits (RPG Maker, some
+                // Unity/Godot exports) - the engine often stamps its own
+                // name (e.g. "RPG Maker MZ") into ProductName rather than
+                // the actual game's title, which would otherwise make the
+                // lookup search for completely the wrong term. Only bother
+                // if the two names actually differ once normalized.
+                if (!isGame && Normalize(displayName) != Normalize(processName))
+                {
+                    _logger.LogInformation(
+                        "Analyzing process: '{Process}' -> no match for display name '{Display}', retrying with the raw process name...",
+                        processName, displayName);
+                    (isGame, matchedTitle) = await CheckAgainstSteamAsync(processName, ct);
+                }
+
                 SetCached(processName, isGame, matchedTitle);
 
                 if (isGame)

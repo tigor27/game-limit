@@ -229,3 +229,5 @@ C:\git\game_limit\obj\Release\net8.0-windows\win-x64\GameTimeLimiter.pdb
 C:\git\game_limit\obj\Release\net8.0-windows\win-x64\GameTimeLimiter.genruntimeconfig.cache
 C:\git\game_limit\obj\Release\net8.0-windows\win-x64\ref\GameTimeLimiter.dll
 C:\git\game_limit\bin\Release\net8.0-windows\win-x64\dist\GameTimeLimiter-Setup\games.json
+C:\git\game_limit\bin\Release\net8.0-windows\win-x64\dist\GameTimeLimiter-SFX\games.json
+C:\git\game_limit\obj\Release\net8.0-windows\win-x64\GameTimeLimiter.sourcelink.json

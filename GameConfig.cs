@@ -25,12 +25,31 @@ public class GameConfig
     public int AutoDetectIntervalSeconds { get; set; } = 120;
 
     /// <summary>
+    /// How often (in minutes) the service logs a full snapshot of every
+    /// currently running process: its running time and whether it's
+    /// classified as a tracked game or not.
+    /// </summary>
+    [JsonPropertyName("processReportIntervalMinutes")]
+    public int ProcessReportIntervalMinutes { get; set; } = 30;
+
+    /// <summary>
     /// Process names that should never be auto-checked/added, even if they
     /// have a visible window. Keeps common everyday apps from ever being
     /// sent to the lookup or mis-flagged. Users can add to this list too.
     /// </summary>
     [JsonPropertyName("excludedProcessNames")]
     public List<string> ExcludedProcessNames { get; set; } = new();
+
+    /// <summary>
+    /// Process names that should NEVER be terminated by the service, even
+    /// if they're in processNames and the daily limit has been hit. This is
+    /// for launcher/platform processes (Steam, by default) where you might
+    /// still want their running time counted toward the daily limit (since
+    /// they're in processNames), but don't want the launcher itself killed
+    /// - only the actual games running under it.
+    /// </summary>
+    [JsonPropertyName("neverKillProcessNames")]
+    public List<string> NeverKillProcessNames { get; set; } = new();
 
     public static string ConfigPath =>
         Path.Combine(AppContext.BaseDirectory, "games.json");
@@ -66,8 +85,10 @@ public class GameConfig
         PollIntervalSeconds = 10,
         AutoDetectEnabled = true,
         AutoDetectIntervalSeconds = 120,
+        ProcessReportIntervalMinutes = 30,
         ProcessNames = new List<string> { "steam", "epicgameslauncher" },
-        ExcludedProcessNames = DefaultExclusions.List.ToList()
+        ExcludedProcessNames = DefaultExclusions.List.ToList(),
+        NeverKillProcessNames = new List<string> { "steam" }
     };
 
     /// <summary>

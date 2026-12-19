@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GameTimeLimiter")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3169e9b296583d3be5b44a99f0952ff4af2c11a4")]
 [assembly: System.Reflection.AssemblyProductAttribute("GameTimeLimiter")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GameTimeLimiter")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

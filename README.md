@@ -14,6 +14,11 @@ then blocks any further launches of those games until the next day.
   sets a `blockedForToday` flag — so even relaunching the game gets it killed
   again immediately on the next poll.
 - The counter resets automatically at local midnight.
+- Processes listed in `neverKillProcessNames` (Steam itself, by default)
+  are never terminated, even if they're also in `processNames` and the
+  daily limit has been hit — only the actual games get stopped, so you
+  keep access to the launcher itself (friends list, library, downloads,
+  etc.) regardless of the limit. See "games.json structure" below.
 - Runs as a Windows Service: no window, no taskbar icon, no tray icon. It
   starts automatically with Windows and keeps running whether or not anyone
   is logged in. Logs go to `C:\ProgramData\GameTimeLimiter\service.log` for
@@ -126,6 +131,36 @@ whenever a larger-than-expected gap (or a backward clock jump) is
 detected, so a multi-hour sleep can no longer silently fill up the daily
 limit.
 
+### Periodic full process report
+
+Every `processReportIntervalMinutes` (default 30), the service logs a
+snapshot of every currently running process to
+`C:\ProgramData\GameTimeLimiter\service.log`: its running time (how long
+that process has actually been running, taken from the process itself -
+not a counter the service maintains) and whether it's classified as a
+tracked game. Classification uses the exact same rule as enforcement
+itself - a process is "GAME (tracked)" if its name is in `processNames`,
+otherwise "not a game" - so this report always reflects what's really
+counting toward the daily limit, not a separate guess. It looks like this:
+
+```
+=== Process report (2026-12-03 14:30:05) - 42 unique process name(s) ===
+PROCESS                        RUNNING TIME    INSTANCES  CLASSIFICATION
+chrome                         5h 12m          x14        not a game
+explorer                       8h 02m                     not a game
+steam                          3h 45m                     GAME (tracked)
+cs2                            1h 20m                     GAME (tracked)
+discord                        4h 55m                     not a game
+...
+=== End process report ===
+```
+
+Processes the service can't read a start time for (some protected/system
+processes, or ones owned by a different user session) are left out of the
+report rather than shown with a guessed value. Multiple instances of the
+same process name (common for browsers) are collapsed into one row,
+showing the longest-running instance's uptime and an instance count.
+
 ### Confirming it's actually working (debug logging)
 
 Every process the detector looks at — tracked, excluded, skipped, or sent
@@ -183,6 +218,44 @@ either way.
 - `excludedProcessNames` — apps that should never be auto-checked or
   auto-added (a sensible default list of common non-game software ships
   with the config; add your own as needed).
+- `neverKillProcessNames` — processes that are never terminated by the
+  service, even if they're tracked in `processNames` and the daily limit
+  has been hit. Steam itself ships here by default: Steam can still be
+  tracked and count toward the daily limit if it's in `processNames`, but
+  the launcher process itself is never killed — only the actual games
+  running under it are. Add other launchers here (Epic, Battle.net, etc.)
+  if you want the same behavior for them.
+
+### Fixed: a real detection miss for engine-based indie games (e.g. Black Souls)
+
+If auto-detection fails to recognize a game that you've confirmed really is
+listed on Steam, the most likely cause is a mismatch between the process's
+embedded "Product Name" metadata and its actual Steam title - common for
+games built on generic engines/toolkits (RPG Maker, some Unity/Godot
+exports), which often stamp the *engine's* name (e.g. "RPG Maker MZ") into
+that metadata field rather than the game's own title. That sent the lookup
+searching Steam for completely the wrong term.
+
+This is now handled with a fallback: if searching by the embedded display
+name finds no match, the detector retries once using the raw process/exe
+name instead, which is often much closer to the real title (e.g. an exe
+literally named `BlackSouls.exe` searches far better than a ProductName of
+"RPG Maker MZ" would have). Check `service.log` for a
+`retrying with the raw process name` line to see this in action.
+
+This isn't foolproof: some of these engines export a fully generic
+executable name too (`Game.exe` is a common RPG Maker default), and a
+search for "game" won't reliably find anything specific. If a game you
+know is on Steam still isn't picked up automatically after this fix, the
+reliable fix remains adding its process name to `processNames` by hand -
+check Task Manager's "Details" tab for the exact name while it's running.
+
+**If a game was already wrongly marked as "not a game" before this fix**
+(and is therefore now sitting in `excludedProcessNames`, which is
+permanent until undone - see the auto-detection section above): remove
+that entry from `excludedProcessNames` in `games.json` to let the detector
+reconsider it with the improved logic, or just add it to `processNames`
+directly for an immediate, guaranteed fix.
 
 ## 3. Install as a service (run PowerShell as Administrator)
 
